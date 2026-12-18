@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@parallax/core": "workspace:*"
+    "@parallax/core": "workspace:*",
+    "@parallax/llm": "workspace:*"
   },
   "exports": {
     ".": "./src/index.ts"

@@ -1,7 +1,7 @@
 export type Embedding = number[];
 
 export interface EmbedRequest {
-  input: string;
+  input: string | string[];
 }
 
 export interface EmbedResponse {

@@ -6,3 +6,8 @@ export interface Chunk {
   startChar: number;
   endChar: number;
 }
+
+export interface EmbeddedChunk {
+  chunk: Chunk;
+  embedding: number[];
+}

@@ -30,7 +30,14 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
   async embed(request: EmbedRequest): Promise<EmbedResponse> {
     const startTime = performance.now();
 
-    if (!request.input.trim()) {
+    const inputs = Array.isArray(request.input)
+      ? request.input
+      : [request.input];
+
+    if (
+      inputs.length === 0 ||
+      inputs.some((input) => typeof input !== "string" || !input.trim())
+    ) {
       throw new Error("Embedding input cannot be empty.");
     }
 
@@ -42,7 +49,7 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
       },
       body: JSON.stringify({
         model: this.model,
-        input: request.input,
+        input: inputs,
       }),
     });
 
@@ -58,12 +65,24 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
 
     if (
       !Array.isArray(data.embeddings) ||
-      data.embeddings.length !== 1 ||
-      !Array.isArray(data.embeddings[0]) ||
-      data.embeddings[0].length === 0 ||
-      !data.embeddings[0].every(Number.isFinite)
+      data.embeddings.length !== inputs.length ||
+      data.embeddings.length === 0
     ) {
-      throw new Error("Ollama returned an invalid embedding response.");
+      throw new Error("Ollama returned an unexpected number of embeddings.");
+    }
+
+    const dimensions = data.embeddings[0]?.length;
+
+    if (
+      !dimensions ||
+      !data.embeddings.every(
+        (embedding) =>
+          Array.isArray(embedding) &&
+          embedding.length === dimensions &&
+          embedding.every(Number.isFinite)
+      )
+    ) {
+      throw new Error("Ollama returned invalid embedding vectors.");
     }
 
     return {
