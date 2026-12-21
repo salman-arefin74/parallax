@@ -1,0 +1,14 @@
+{
+  "name": "@parallax/retrieval",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@parallax/core": "workspace:*",
+    "@parallax/ingestion": "workspace:*",
+    "@parallax/llm": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
